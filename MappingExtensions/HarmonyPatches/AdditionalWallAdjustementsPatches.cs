@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using HarmonyLib;
-using SongCore.Utilities;
 
 namespace MappingExtensions.HarmonyPatches
 {
@@ -85,7 +84,7 @@ namespace MappingExtensions.HarmonyPatches
                     new CodeMatch(i => i.opcode == OpCodes.Callvirt && ((MethodBase)i.operand).Name == $"get_{nameof(ObstacleController.width)}"),
                     new CodeMatch(OpCodes.Conv_R4),
                     new CodeMatch())
-                .ThrowIfInvalid()
+                .ThrowIfInvalid("Could not find obstacle width")
                 .Insert(Transpilers.EmitDelegate<Func<float, float>>(obstacleWidth =>
                 {
                     if (!Plugin.active || obstacleWidth is < 1000 and > -1000)
@@ -128,9 +127,14 @@ namespace MappingExtensions.HarmonyPatches
                 case > 2:
                     obstacleHeight = height;
                     break;
+                default:
+                    // The game has already scaled the height.
+                    return;
             }
 
-            obstacleHeight *= StaticBeatmapObjectSpawnMovementData.layerHeight;
+            // StaticBeatmapObjectSpawnMovementData.layerHeight (0.6) was removed in newer game versions.
+            const float layerHeight = 0.6f;
+            obstacleHeight *= layerHeight;
 
             obstacleSpawnData = new ObstacleSpawnData(obstacleSpawnData.moveOffset, obstacleSpawnData.obstacleWidth, obstacleHeight);
         }

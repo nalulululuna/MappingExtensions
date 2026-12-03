@@ -86,15 +86,17 @@ namespace MappingExtensions.HarmonyPatches
                 return;
             }
 
-            const float delta = StaticBeatmapObjectSpawnMovementData.kTopLinesYPos - StaticBeatmapObjectSpawnMovementData.kUpperLinesYPos;
+            // StaticBeatmapObjectSpawnMovementData.kUpperLinesYPos (0.85) and kTopLinesYPos (1.45) were removed in newer game versions.
+            const float upperLinesYPos = 0.85f;
+            const float delta = 1.45f - upperLinesYPos;
             var layer = (int)lineLayer;
             if (layer is >= 1000 or <= -1000)
             {
-                __result = StaticBeatmapObjectSpawnMovementData.kUpperLinesYPos - delta - delta + layer * delta / 1000;
+                __result = upperLinesYPos - delta - delta + layer * delta / 1000;
             }
             else if (layer is > 2 or < 0)
             {
-                __result = StaticBeatmapObjectSpawnMovementData.kUpperLinesYPos - delta + layer * delta;
+                __result = upperLinesYPos - delta + layer * delta;
             }
         }
     }

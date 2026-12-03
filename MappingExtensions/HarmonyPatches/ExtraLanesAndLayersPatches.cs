@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Reflection.Emit;
 using HarmonyLib;
-using SongCore.Utilities;
 
 namespace MappingExtensions.HarmonyPatches
 {
@@ -54,7 +53,7 @@ namespace MappingExtensions.HarmonyPatches
                     new CodeMatch(OpCodes.Ldloc_S),
                     new CodeMatch(OpCodes.Callvirt),
                     new CodeMatch(OpCodes.Ldelem_Ref))
-                .ThrowIfInvalid()
+                .ThrowIfInvalid("Could not find column list access")
                 .Insert(
                     new CodeInstruction(OpCodes.Ldc_I4_0),
                     new CodeInstruction(OpCodes.Ldc_I4_3),
@@ -154,7 +153,7 @@ namespace MappingExtensions.HarmonyPatches
                     new CodeMatch(OpCodes.Ldelem),
                     new CodeMatch(OpCodes.Ldc_R4),
                     new CodeMatch(OpCodes.Call))
-                .ThrowIfInvalid()
+                .ThrowIfInvalid("Could not find line index array access")
                 .Insert(new CodeInstruction(OpCodes.Call, AccessTools.Method(typeof(Math), nameof(Math.Abs), new[] { typeof(int) })))
                 .InstructionEnumeration();
         }
